@@ -1,0 +1,99 @@
+# Homelab dashboard config. Changes are picked up within a couple of seconds:
+# no restart needed. Values like ${SONARR_API_KEY} are read from the
+# container's environment (put them in a .env file next to docker-compose.yml).
+
+title: homelab
+# subtitle: "3 hosts · 192.168.1.0/24"   # default: worked out from the service URLs
+accent: "#4FC3F7"          # also nice: "#3DD6B5", "#B392F0", "#F0883E"
+refresh: 30                # seconds between status checks
+slow_ms: 1500              # answers slower than this show as "slow"
+# server_name: pve         # name shown on the CPU and Uptime cards (default: the host's name)
+# open_in_new_tab: true
+# activity_limit: 8
+# verify_tls: false        # check HTTPS certificates (off by default: homelabs use self-signed certs)
+
+network:
+  interface: auto          # or eth0, enp3s0, vmbr0 …
+  wan: 1 Gb                # optional label on the Network card
+
+# Order here is the order of the filter buttons. Services can use any category;
+# ones not listed here get a button automatically.
+categories:
+  - { id: media, label: Media }
+  - { id: arr, label: Arr stack }
+  - { id: infra, label: Infra }
+  - { id: home, label: Home }
+
+# Each service needs a url (opened when you click the tile). A known `type`
+# fills in the name, colour, icon letters, description and category for you.
+#
+#   check:   address the dashboard pings, if different from url — e.g. the
+#            container name when the dashboard shares a docker network:
+#            http://sonarr:8989. Set `check: false` for a plain link.
+#   api_key: for sonarr, radarr, lidarr, readarr, prowlarr and bazarr: adds
+#            their health warnings to the tile and their downloads and imports
+#            to Recent activity. Find it in the app under Settings → General.
+#
+# Known types: sonarr radarr lidarr readarr whisparr prowlarr bazarr
+#   qbittorrent transmission deluge sabnzbd nzbget jellyfin plex emby
+#   jellyseerr overseerr tautulli audiobookshelf proxmox portainer npm traefik
+#   adguard pihole uptime-kuma grafana truenas unraid homeassistant nextcloud
+#   vaultwarden immich paperless
+services:
+  - type: jellyfin
+    url: http://192.168.1.30:8096
+  - type: jellyseerr
+    url: http://192.168.1.30:5055
+
+  - type: sonarr
+    url: http://192.168.1.30:8989
+    # check: http://sonarr:8989
+    api_key: ${SONARR_API_KEY}
+  - type: radarr
+    url: http://192.168.1.30:7878
+    api_key: ${RADARR_API_KEY}
+  - type: prowlarr
+    url: http://192.168.1.30:9696
+    api_key: ${PROWLARR_API_KEY}
+  - type: bazarr
+    url: http://192.168.1.30:6767
+    api_key: ${BAZARR_API_KEY}
+  - type: qbittorrent
+    url: http://192.168.1.30:8080
+
+  - type: proxmox
+    url: https://192.168.1.10:8006
+  - type: portainer
+    url: https://192.168.1.30:9443
+  - type: npm
+    url: http://192.168.1.30:81
+  - type: adguard
+    url: http://192.168.1.2:3000
+  - type: uptime-kuma
+    url: http://192.168.1.30:3001
+  - type: grafana
+    url: http://192.168.1.30:3002
+
+  - type: homeassistant
+    url: http://192.168.1.40:8123
+  - type: nextcloud
+    url: https://192.168.1.20
+  - type: vaultwarden
+    url: http://192.168.1.30:8222
+  - type: immich
+    url: http://192.168.1.20:2283
+
+  # Anything else works too:
+  # - name: Router
+  #   url: http://192.168.1.1
+  #   description: OPNsense
+  #   category: infra
+  #   icon: RT
+  #   color: "#E3B341"
+
+# Drives to show under Storage. Each path must be mounted into the container
+# (see docker-compose.yml); read-only mounts are fine.
+disks:
+  - { label: media · ZFS pool, path: /mnt/media }
+  - { label: appdata · NVMe, path: /mnt/appdata }
+  - { label: downloads · SSD, path: /mnt/downloads }

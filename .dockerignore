@@ -1,0 +1,5 @@
+.git
+config
+*.md
+.env
+**/__pycache__

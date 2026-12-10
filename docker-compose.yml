@@ -1,0 +1,34 @@
+services:
+  dashboard:
+    build: .
+    image: homelab-dashboard:latest
+    container_name: homelab-dashboard
+    restart: unless-stopped
+    # Match the owner of ./config on the host (`id -u` / `id -g`).
+    user: "1000:1000"
+    ports:
+      - "8099:8099"
+    env_file:
+      - path: .env          # API keys referenced as ${NAME} in config.yml
+        required: false
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      # config.yml lives here; a starter one is written on first run.
+      - ./config:/config
+      # Host CPU, memory, uptime and network for the overview cards.
+      - /proc:/host/proc:ro
+      - /etc/hostname:/host/etc/hostname:ro
+      # Drives for the Storage panel: mount each one, then list its
+      # container path under `disks:` in config.yml.
+      # - /mnt/media:/mnt/media:ro
+      # - /opt/appdata:/mnt/appdata:ro
+      # - /mnt/downloads:/mnt/downloads:ro
+    # To check services by container name (check: http://sonarr:8989), join
+    # the network they run on and uncomment the block at the bottom.
+    # networks:
+    #   - media
+
+# networks:
+#   media:
+#     external: true   # `docker network ls` shows its real name, e.g. arr_default
